@@ -1,0 +1,27 @@
+
+/* Forms genéricos */
+.form-edit-profile input[type="text"],
+.form-edit-profile input[type="file"],
+.form-edit-profile input[type="url"],
+.form-edit-profile textarea,
+.form-edit-profile select {
+  width: 100%;
+  display: block;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: .5rem;
+  padding: .5rem .75rem;
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+.form-edit-profile input[type="text"]:focus,
+.form-edit-profile input[type="file"]:focus,
+.form-edit-profile input[type="url"]:focus,
+.form-edit-profile textarea:focus,
+.form-edit-profile select:focus {
+  outline: none;
+  box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+  border-color: #86b7fe;
+}
+.avatar { width: 40px; height: 40px; object-fit: cover; }
+.nav-avatar { width: 28px; height: 28px; object-fit: cover; }
+.avatar-lg { width: 96px; height: 96px; object-fit: cover; }

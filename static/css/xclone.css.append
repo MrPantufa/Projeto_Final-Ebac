@@ -1,0 +1,3 @@
+
+/* Limpeza visual para os botões pequenos de ação no comentário */
+.post-card .btn.btn-sm { padding: .125rem .5rem; }

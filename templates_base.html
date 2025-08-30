@@ -1,0 +1,39 @@
+
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiclone</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a href="{% url 'home' %}" class="brand">Twiclone</a>
+      <nav>
+        {% if user.is_authenticated %}
+          <a href="{% url 'explore' %}">Explorar</a>
+          <a href="{% url 'profile_detail' user.username %}">@{{ user.username }}</a>
+          <a href="{% url 'profile_edit' %}">Perfil</a>
+          <a href="{% url 'password_change' %}">Senha</a>
+          <form action="{% url 'logout' %}" method="post" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="as-link">Sair</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Entrar</a>
+          <a href="{% url 'signup' %}">Criar conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

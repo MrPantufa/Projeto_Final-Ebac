@@ -1,0 +1,23 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Explorar usuários</h1>
+<ul>
+  {% for u in users %}
+    <li>
+      <a href="{% url 'profile_detail' u.username %}">@{{ u.username }}</a>
+      {% if u.id in following_ids %}
+        <form action="{% url 'toggle_follow' u.username %}" method="post" style="display:inline">{% csrf_token %}
+          <button type="submit">Deixar de seguir</button>
+        </form>
+      {% else %}
+        <form action="{% url 'toggle_follow' u.username %}" method="post" style="display:inline">{% csrf_token %}
+          <button type="submit">Seguir</button>
+        </form>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>Nenhum usuário encontrado.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

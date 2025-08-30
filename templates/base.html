@@ -1,0 +1,120 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Twiclone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/xclone.css' %}">
+  </head>
+  <body>
+    <header class="border-bottom">
+      <div class="container-xl py-2 d-flex justify-content-between align-items-center">
+        <a class="fs-4 fw-bold text-decoration-none" href="{% url 'home' %}">Twiclone</a>
+        <nav class="d-flex gap-3 align-items-center">
+          <a class="text-decoration-none" href="{% url 'explore' %}">Explorar</a>
+          {% if user.is_authenticated %}
+            <a class="text-decoration-none" href="{% url 'profile_detail' user.username %}">Perfil</a>
+            <a class="text-decoration-none" href="{% url 'profile_edit' %}">Editar perfil</a>
+            <a class="text-decoration-none" href="{% url 'password_change' %}">Senha</a>
+
+            <!-- Logout por POST (corrige HTTP 405) -->
+            <form method="post" action="{% url 'logout' %}" class="d-inline m-0 p-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link text-decoration-none p-0">Sair</button>
+            </form>
+
+            {% if user.profile.avatar %}
+              <img class="rounded-circle nav-avatar" src="{{ user.profile.avatar.url }}" alt="avatar" />
+            {% endif %}
+          {% else %}
+            <a class="text-decoration-none" href="{% url 'login' %}">Entrar</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'signup' %}">Criar conta</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <div class="container-xl py-3">
+      <div class="row g-4">
+        <aside class="col-lg-3 d-none d-lg-block">
+          <div class="position-sticky" style="top: 1rem;">
+            <div class="list-group">
+              <a href="{% url 'home' %}" class="list-group-item list-group-item-action">Início</a>
+              <a href="{% url 'explore' %}" class="list-group-item list-group-item-action">Explorar</a>
+              {% if user.is_authenticated %}
+                <a href="{% url 'profile_detail' user.username %}" class="list-group-item list-group-item-action">Perfil</a>
+                <a href="{% url 'profile_edit' %}" class="list-group-item list-group-item-action">Editar perfil</a>
+                <a href="{% url 'password_change' %}" class="list-group-item list-group-item-action">Senha</a>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+
+        <main class="col-12 col-lg-6">
+          {% block content %}{% endblock %}
+        </main>
+
+        <aside class="col-lg-3 d-none d-lg-block">
+          <div class="position-sticky" style="top: 1rem;">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Sobre</h5>
+                <p class="card-text small">UI simples inspirada no X/Twitter.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Preservar rolagem (versão robusta) -->
+    <script>
+      (function () {
+        try {
+          if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+          var KEY = 'twiclone-scroll-y';
+          window.addEventListener('load', function () {
+            var y = sessionStorage.getItem(KEY);
+            if (y !== null) {
+              window.scrollTo(0, parseInt(y, 10) || 0);
+              sessionStorage.removeItem(KEY);
+            }
+          });
+          document.addEventListener('submit', function () {
+            sessionStorage.setItem(KEY, String(window.scrollY));
+          }, true);
+          document.addEventListener('click', function (e) {
+            var t = e.target.closest('button, a, input[type="submit"]');
+            if (!t) return;
+            sessionStorage.setItem(KEY, String(window.scrollY));
+          }, true);
+          window.addEventListener('beforeunload', function () {
+            sessionStorage.setItem(KEY, String(window.scrollY));
+          });
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Cinto de segurança: se ainda existir algum <a href="/logout/"> em outro template, força POST -->
+    <form id="logout-form-global" method="post" action="{% url 'logout' %}" style="display:none">
+      {% csrf_token %}
+    </form>
+    <script>
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        // combina /logout/ absoluto/relativo ou a URL resolvida do named url
+        if (href === '{% url "logout" %}' || /\/logout\/?$/.test(href)) {
+          e.preventDefault();
+          document.getElementById('logout-form-global').submit();
+        }
+      });
+    </script>
+  </body>
+</html>

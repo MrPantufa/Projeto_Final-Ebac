@@ -1,0 +1,109 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar perfil — Twiclone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      body{background:#0b1620;color:#e5eef7}
+      .card{background:#101c28;border-color:#1e2a36}
+      .btn-primary{background:#1d9bf0;border-color:#1d9bf0}
+      .form-wrap label{font-weight:600;display:inline-block;margin-bottom:.25rem}
+      .form-wrap input[type="text"],
+      .form-wrap input[type="file"]{
+        width:100%;display:block;border:1px solid #2a3a4a;border-radius:.5rem;
+        padding:.5rem .75rem;background:#0d141b;color:#e5eef7;
+      }
+      .form-wrap input[type="text"]:focus,
+      .form-wrap input[type="file"]:focus{
+        outline:none;box-shadow:0 0 0 .25rem rgba(29,155,240,.25);border-color:#86b7fe
+      }
+      .avatar-lg{width:96px;height:96px;border-radius:50%;object-fit:cover}
+      .navtop{border-bottom:1px solid #1e2a36;background:#0b1620}
+      .navtop a{color:#e5eef7;text-decoration:none;margin-right:1rem}
+      .navtop a.btn{padding:.25rem .75rem}
+      /* garantir que o form do logout fique inline no header */
+      .navtop form{display:inline;margin:0}
+    </style>
+  </head>
+  <body>
+    <header class="navtop">
+      <div class="container-xl py-2 d-flex justify-content-between align-items-center">
+        <a class="fs-4 fw-bold text-decoration-none" href="{% url 'home' %}">Twiclone</a>
+        <nav class="d-flex align-items-center">
+          <a href="{% url 'home' %}">Início</a>
+          <a href="{% url 'explore' %}" class="ms-3">Explorar</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'profile_detail' user.username %}" class="ms-3">Perfil</a>
+            <a href="{% url 'password_change' %}" class="ms-3">Senha</a>
+
+            <!-- Logout por POST (corrige HTTP 405) -->
+            <form method="post" action="{% url 'logout' %}" class="ms-3">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="ms-3">Entrar</a>
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-sm ms-3">Criar conta</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="container-xl py-4">
+      <h1 class="h4 text-center mb-3">Editar perfil</h1>
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                {% if user.profile.avatar %}
+                  <img src="{{ user.profile.avatar.url }}" alt="Avatar atual" class="avatar-lg">
+                {% else %}
+                  <div class="avatar-lg" style="background:#22303c;"></div>
+                {% endif %}
+                <div class="text-secondary small">Prévia do avatar atual</div>
+              </div>
+
+              <form method="post" enctype="multipart/form-data" class="form-wrap">
+                {% csrf_token %}
+
+                {% if form.display_name %}
+                  <div class="mb-3">
+                    <label for="{{ form.display_name.id_for_label }}">Display name</label>
+                    {{ form.display_name }}
+                  </div>
+                {% else %}
+                  <div class="mb-3">
+                    <label for="id_display_name">Display name</label>
+                    <input type="text" id="id_display_name" name="display_name"
+                           value="{{ user.profile.display_name|default:'' }}">
+                  </div>
+                {% endif %}
+
+                {% if form.avatar %}
+                  <div class="mb-3">
+                    <label for="{{ form.avatar.id_for_label }}">Avatar</label>
+                    {{ form.avatar }}
+                  </div>
+                {% else %}
+                  <div class="mb-3">
+                    <label for="id_avatar">Avatar</label>
+                    <input type="file" id="id_avatar" name="avatar" accept="image/*">
+                  </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-end mt-2">
+                  <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

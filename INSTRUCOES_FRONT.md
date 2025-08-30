@@ -1,0 +1,1 @@
+Esta atualização corrige a **exibição de avatar**. Os templates agora mostram `{{ user.profile.avatar.url }}` quando disponível. Mantenho o `enctype='multipart/form-data'` em `profile/edit.html`.
